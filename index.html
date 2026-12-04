@@ -266,6 +266,9 @@
       <div class="sub" id="last-updated">Loaded from local schedule</div>
     </div>
     <div class="toolbar">
+      <select id="category-filter" aria-label="Filter by category">
+        <option value="ALL">All categories</option>
+      </select>
       <select id="status-filter" aria-label="Filter by status">
         <option value="ALL">All statuses</option>
         <option value="On Track">On Track</option>
@@ -577,16 +580,30 @@
       });
     }
 
+    function populateCategoryFilter() {
+      const sel = document.getElementById("category-filter");
+      const current = sel.value || "ALL";
+      const cats = [...new Set(state.projects.map(p => p.category).filter(Boolean))];
+      sel.innerHTML = `<option value="ALL">All categories</option>` +
+        cats.map(c => `<option value="${c}" ${c === current ? "selected" : ""}>${c}</option>`).join("");
+    }
+
     function render() {
-      const filter = document.getElementById("status-filter").value;
-      const filtered = filter === "ALL" ? state.projects : state.projects.filter(p => p.status === filter);
-      document.getElementById("last-updated").textContent = `Last updated: ${state.updatedAt} · ${state.projects.length} projects`;
+      populateCategoryFilter();
+      const catFilter = document.getElementById("category-filter").value;
+      const statusFilter = document.getElementById("status-filter").value;
+      const filtered = state.projects.filter(p =>
+        (catFilter === "ALL" || p.category === catFilter) &&
+        (statusFilter === "ALL" || p.status === statusFilter)
+      );
+      document.getElementById("last-updated").textContent = `Last updated: ${state.updatedAt} · ${filtered.length}/${state.projects.length} projects`;
       renderKPIs(filtered);
       renderTimeline(filtered);
       renderProjects(filtered);
     }
 
     // Event bindings
+    document.getElementById("category-filter").addEventListener("change", render);
     document.getElementById("status-filter").addEventListener("change", render);
     document.getElementById("btn-theme").addEventListener("click", (e) => {
       document.body.classList.toggle("dark");
