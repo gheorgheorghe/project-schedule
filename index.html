@@ -406,23 +406,25 @@
     }
 
     async function loadState() {
+      let remote = null;
+      try {
+        const res = await fetch("./projects.json", { cache: "no-store" });
+        if (res.ok) remote = await res.json();
+      } catch {}
+
+      let local = null;
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        try {
-          state = JSON.parse(saved);
-          render();
-          return;
-        } catch {}
+        try { local = JSON.parse(saved); } catch {}
       }
-      try {
-        const res = await fetch("./projects.json");
-        if (res.ok) {
-          state = await res.json();
-          render();
-          return;
-        }
-      } catch {}
-      state = structuredClone(FALLBACK_DATA);
+
+      if (remote && (!local || (remote.updatedAt || "") >= (local.updatedAt || ""))) {
+        state = remote;
+      } else if (local) {
+        state = local;
+      } else {
+        state = structuredClone(FALLBACK_DATA);
+      }
       render();
     }
 
@@ -524,11 +526,12 @@
         card.innerHTML = `
           <div class="proj-top">
             <div>
-              <h3 class="proj-title">${p.name}</h3>
-              <div class="proj-meta">${p.owner} · ${p.start} → ${p.target}</div>
+              <h3 class="proj-title">${p.url ? `<a href="${p.url}" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dashed var(--muted)">${p.name} ↗</a>` : p.name}</h3>
+              <div class="proj-meta">${p.category ? `${p.category} · ` : ""}${p.owner} · ${p.start} → ${p.target}</div>
             </div>
             <span class="badge ${badgeClass(p.status)}">${p.status}</span>
           </div>
+          ${p.description ? `<div style="font-size:0.84rem;color:var(--muted);line-height:1.4">${p.description}</div>` : ""}
           <div class="progress-wrap">
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${STATUS_COLORS[p.status] || '#1E4D8C'}"></div></div>
             <strong style="font-size:0.85rem;min-width:36px;text-align:right">${pct}%</strong>

@@ -1,47 +1,158 @@
 {
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-03T17:18",
   "projects": [
     {
-      "id": "proj-1",
-      "name": "Core Platform v2",
-      "owner": "Engineering",
+      "id": "track-1-weather-radar",
+      "name": "Track 1: Weather Radar AI + Software DSP",
+      "category": "Radar Sprint",
+      "owner": "weather-radar-dsp",
       "status": "On Track",
-      "start": "2026-11-10",
-      "target": "2026-12-22",
+      "start": "2026-12-02",
+      "target": "2026-12-29",
+      "url": "https://gheorgheorghe.github.io/weather-radar-dsp/showcase.html",
+      "description": "Physics-constrained neural clutter excision & X/Ku-band rain attenuation recovery on real NOAA NEXRAD (11 volumes, blind KDYX 2,064 turbines) & Furuno X-band hardware.",
       "blocker": "",
       "milestones": [
-        { "title": "Architecture spec approved", "due": "2026-11-18", "done": true },
-        { "title": "API & data layer complete", "due": "2026-12-01", "done": true },
-        { "title": "Integration tests passing", "due": "2026-12-12", "done": false },
-        { "title": "Production rollout", "due": "2026-12-22", "done": false }
+        { "title": "Ingest 11 NEXRAD volumes + X/Ku attenuation & wind-farm shards", "due": "2026-12-04", "done": true },
+        { "title": "Classical baselines (Fuzzy CMD, Hitschfeld-Bordan, ZPHI) + QA", "due": "2026-12-06", "done": true },
+        { "title": "Train PolarAttenuationUNet v1/v2 & PolarClutterUNet + ONNX INT8", "due": "2026-12-16", "done": true },
+        { "title": "Publish interactive GitHub Pages Showcase & Report", "due": "2026-12-23", "done": true },
+        { "title": "Share live demo with parents & 3–5 ex-SpaceX peers for feedback", "due": "2026-12-29", "done": false }
       ]
     },
     {
-      "id": "proj-2",
-      "name": "Analytics & Telemetry Pipeline",
-      "owner": "Data",
+      "id": "track-2-zub1cg-stage2",
+      "name": "Track 2: ZUBoard 1CG Stage 2 — Live Silicon Radar DSP",
+      "category": "Radar Sprint",
+      "owner": "zub1cg-dsp-lab",
+      "status": "On Track",
+      "start": "2026-12-02",
+      "target": "2027-01-12",
+      "url": "https://gheorgheorghe.github.io/zub1cg-dsp-lab/studies/stage2_radar_soc_study.html",
+      "description": "Full-PL 2D FFT + BRAM corner-turn + 2D CA-CFAR + Phase 2B AI coexistence at 200 MHz on XCZU1CG, paired with bare-metal R5F INT8 Split-KalmanNet tracker.",
+      "blocker": "Pending physical ZUBoard 1CG board plug-in for live hardware capture",
+      "milestones": [
+        { "title": "PL Range-Doppler 2D FFT + CA-CFAR RTL (0-LSB cocotb/Verilator)", "due": "2026-12-30", "done": true },
+        { "title": "Vivado 200 MHz signoff + Phase 2B AI+Radar bitstream + R5F ELFs", "due": "2027-01-05", "done": true },
+        { "title": "Live ZUBoard 1CG hardware run driving radar_ppi_gui.py + 60s video", "due": "2027-01-12", "done": false }
+      ]
+    },
+    {
+      "id": "track-3-outreach",
+      "name": "Track 3: 2-Wave Discovery & Executive Outreach",
+      "category": "Radar Sprint",
+      "owner": "radar-sprint-hq",
       "status": "At Risk",
-      "start": "2026-11-15",
-      "target": "2026-12-18",
-      "blocker": "Waiting on schema sign-off for event payloads",
+      "start": "2026-12-09",
+      "target": "2027-01-26",
+      "url": "",
+      "description": "2-wave discovery (alumni/researchers first, then Tier 1/2 deep-tech CEOs/CTOs with live demos) leading to Week 8 Decision Gate (Found/Pilot vs. Founding Role).",
+      "blocker": "Wave 1 paused until Dec 9; resume discovery calls next week",
       "milestones": [
-        { "title": "Ingestion prototype", "due": "2026-11-24", "done": true },
-        { "title": "Schema sign-off", "due": "2026-12-05", "done": false },
-        { "title": "Dashboard & alerting", "due": "2026-12-18", "done": false }
+        { "title": "1-page Technical Brief / pitch memo (TECHNICAL_BRIEF.html)", "due": "2026-12-03", "done": true },
+        { "title": "Wave 1: 4–6 alumni / radar researcher / IC discovery calls", "due": "2026-12-22", "done": false },
+        { "title": "Wave 2: Reach out to 5–7 Tier 1/2 CEOs/CTOs with live demo", "due": "2026-12-29", "done": false },
+        { "title": "Convert top 3–5 warm threads into pilot LOI or role interviews", "due": "2027-01-19", "done": false },
+        { "title": "Week 8 Hard Decision Gate (Pilot / Founding Role / Search)", "due": "2027-01-26", "done": false }
       ]
     },
     {
-      "id": "proj-3",
-      "name": "Documentation & Onboarding",
-      "owner": "Product",
-      "status": "Completed",
-      "start": "2026-11-01",
-      "target": "2026-11-30",
+      "id": "track-4-phase-noise",
+      "name": "Track 4: Phase Noise Sim & STALO Requirement Proof",
+      "category": "Radar Sprint",
+      "owner": "radar-rf-impairments",
+      "status": "On Track",
+      "start": "2026-12-02",
+      "target": "2026-12-22",
+      "url": "",
+      "description": "Piecewise Leeson/power-law phase-noise synthesizer, range-correlation 4sin²(πfτ) physics, coherent RDM clutter-skirt injection, and Monte Carlo L_req(f) falsification proof.",
       "blocker": "",
       "milestones": [
-        { "title": "Quickstart guide drafted", "due": "2026-11-12", "done": true },
-        { "title": "Examples & walkthroughs", "due": "2026-11-22", "done": true },
-        { "title": "Published & announced", "due": "2026-11-30", "done": true }
+        { "title": "Scaffold repo, pytest harness & intro verification script", "due": "2026-12-03", "done": true },
+        { "title": "Piecewise Leeson synthesizer (<1 dB Welch PSD) + range correlation", "due": "2026-12-15", "done": false },
+        { "title": "Closed-form + Monte Carlo L_req(f) proof & Plotly report", "due": "2026-12-22", "done": false }
+      ]
+    },
+    {
+      "id": "exploratory-clutter-mod",
+      "name": "Exploratory: Symmetric Clutter Modulation Lab",
+      "category": "Radar Sprint",
+      "owner": "radar-rf-impairments",
+      "status": "On Track",
+      "start": "2026-12-10",
+      "target": "2026-12-29",
+      "url": "",
+      "description": "Hypothesis-driven root-cause toolkit isolating symmetric ±Δf_D clutter sidebands (AM ripple vs. PM/FM spurs vs. I/Q imbalance vs. IM3 clipping vs. scatterer micro-motion).",
+      "blocker": "",
+      "milestones": [
+        { "title": "Complex slow-time sideband diagnostic toolkit (AM/PM/IQ/IM3)", "due": "2026-12-22", "done": false },
+        { "title": "Synthetic spectral fingerprint catalog vs. observed captures", "due": "2026-12-29", "done": false }
+      ]
+    },
+    {
+      "id": "gyro-zub1cg-stage1",
+      "name": "Gyro: MEMS Vibratory Gyro HIL (ZUB1CG Stage 1)",
+      "category": "Gyro / IMU",
+      "owner": "zub1cg-dsp-lab",
+      "status": "Completed",
+      "start": "2026-11-10",
+      "target": "2026-11-25",
+      "url": "https://gheorgheorghe.github.io/zub1cg-dsp-lab/studies/",
+      "description": "Shipped reference asset: live XCZU1CG silicon lock-in demodulator, R5F Gauss-Newton self-calibration, and TCN thermal drift compensation. Parked unless GPS-denied PNT pulls it forward.",
+      "blocker": "",
+      "milestones": [
+        { "title": "Live FPGA lock-in & closed-loop drive/sense HIL", "due": "2026-11-18", "done": true },
+        { "title": "R5F Gauss-Newton self-cal + TCN thermal compensation", "due": "2026-11-25", "done": true }
+      ]
+    },
+    {
+      "id": "gyro-complex-baseband",
+      "name": "Gyro: Complex Baseband, Dither & HRG Studies",
+      "category": "Gyro / IMU",
+      "owner": "gyro_complex_baseband",
+      "status": "On Track",
+      "start": "2026-11-28",
+      "target": "2026-12-12",
+      "url": "",
+      "description": "Closed-loop gyro calibration (calib_closed.py), A/B comparison, dither injection, and Hemispherical Resonator Gyro (HRG) complex-baseband simulation datasets & metric merges.",
+      "blocker": "",
+      "milestones": [
+        { "title": "Generate A/B, dither, and HRG complex-baseband datasets", "due": "2026-12-02", "done": true },
+        { "title": "Closed-loop calibration & merged metrics synthesis", "due": "2026-12-02", "done": true },
+        { "title": "Publish interactive summary / archive to GitHub Pages", "due": "2026-12-12", "done": false }
+      ]
+    },
+    {
+      "id": "firetv-git-studies",
+      "name": "Fire TV Hub: Git Studies & Antigravity TV",
+      "category": "Apps & Tools",
+      "owner": "firetv-workflow",
+      "status": "Completed",
+      "start": "2026-11-30",
+      "target": "2026-12-03",
+      "url": "https://gheorgheorghe.github.io/project-schedule/",
+      "description": "Sideloaded Fire TV Stick apps (Git Studies quick-switch hub for Studies, Agent Digest, Weather Radar & Schedule + Antigravity TV voice/chat wrapper).",
+      "blocker": "",
+      "milestones": [
+        { "title": "Antigravity TV D-pad & voice dictation Fire TV app", "due": "2026-12-02", "done": true },
+        { "title": "Git Studies Fire TV hub (Studies, Digest, Weather Radar)", "due": "2026-12-03", "done": true },
+        { "title": "Add Project Schedule page to GitHub Pages & Fire TV app", "due": "2026-12-03", "done": true }
+      ]
+    },
+    {
+      "id": "photo-voice-companion",
+      "name": "Photo Archive Voice Companion (Local-First MVP)",
+      "category": "Apps & Tools",
+      "owner": "photo-voice-companion",
+      "status": "On Track",
+      "start": "2026-11-28",
+      "target": "2026-12-15",
+      "url": "",
+      "description": "100% local, private photo archive browser & personalized MFCC+DTW voice companion for minimally speaking autistic adults (Patient VAD + 1-click continuous learning).",
+      "blocker": "",
+      "milestones": [
+        { "title": "Backend, frontend, Patient VAD & MFCC+DTW voice matcher MVP", "due": "2026-12-02", "done": true },
+        { "title": "Real-world tablet/iPad session testing & voice profile tuning", "due": "2026-12-15", "done": false }
       ]
     }
   ]
