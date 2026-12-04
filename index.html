@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Schedule & Progress Monitor</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --border: #E8E5DD;
+      --ink: #161B22;
+      --muted: #5C6778;
+      --accent: #1E4D8C;
+      --green: #157F5B;
+      --amber: #C48A14;
+      --red: #C84B28;
+      --purple: #7A4B94;
+      --radius: 10px;
+    }
+    body.dark {
+      --bg: #0F141B;
+      --surface: #161D26;
+      --border: #27313F;
+      --ink: #E6EDF3;
+      --muted: #8B97A8;
+      --accent: #58A6FF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input {
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    button:hover { opacity: 0.92; }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    #timeline-chart {
+      width: 100%;
+      min-height: 260px;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .proj-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .proj-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .proj-title {
+      font-weight: 650;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .proj-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ontrack { background: rgba(21,127,91,0.14); color: var(--green); }
+    .badge-atrisk { background: rgba(196,138,20,0.16); color: var(--amber); }
+    .badge-blocked { background: rgba(200,75,40,0.15); color: var(--red); }
+    .badge-completed { background: rgba(30,77,140,0.14); color: var(--accent); }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .blocker {
+      font-size: 0.82rem;
+      color: var(--red);
+      background: rgba(200,75,40,0.08);
+      border-left: 3px solid var(--red);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .milestones {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .milestones li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .milestones label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .milestones .done-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .due-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      gap: 8px;
+    }
+    dialog {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: min(460px, 92vw);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.45); }
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .form-grid label {
+      display: grid;
+      gap: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Project Schedule & Progress Monitor</h1>
+      <div class="sub" id="last-updated">Loaded from local schedule</div>
+    </div>
+    <div class="toolbar">
+      <select id="status-filter" aria-label="Filter by status">
+        <option value="ALL">All statuses</option>
+        <option value="On Track">On Track</option>
+        <option value="At Risk">At Risk</option>
+        <option value="Blocked">Blocked</option>
+        <option value="Completed">Completed</option>
+      </select>
+      <button class="primary" id="btn-add">+ Add Project</button>
+      <button id="btn-export">Export JSON</button>
+      <button id="btn-import">Import JSON</button>
+      <input type="file" id="file-import" accept=".json" style="display:none" />
+      <button id="btn-theme">Dark Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpi-row"></section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Schedule Timeline</h2>
+        <span class="sub">Hover bars for dates & progress; red dashed line marks today</span>
+      </div>
+      <div id="timeline-chart"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Projects & Milestones</h2>
+        <span class="sub">Check off milestones to update progress automatically</span>
+      </div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="add-dialog">
+    <h3 style="margin:0">Add Project</h3>
+    <form id="add-form" class="form-grid">
+      <label>Project Name <input required name="name" placeholder="e.g. Q1 Launch" /></label>
+      <div class="form-row">
+        <label>Owner <input required name="owner" placeholder="e.g. Engineering" /></label>
+        <label>Status
+          <select name="status">
+            <option>On Track</option>
+            <option>At Risk</option>
+            <option>Blocked</option>
+            <option>Completed</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Start Date <input required type="date" name="start" /></label>
+        <label>Target Date <input required type="date" name="target" /></label>
+      </div>
+      <label>Blocker (optional) <input name="blocker" placeholder="Leave blank if none" /></label>
+      <label>Milestones (one per line, optional `| YYYY-MM-DD`)
+        <textarea name="milestones" rows="3" style="font:inherit;padding:7px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink)" placeholder="Kickoff | 2026-12-05&#10;Beta ready | 2026-12-15"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel">Cancel</button>
+        <button type="submit" class="primary">Save Project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "project_schedule_monitor_v1";
+    const FALLBACK_DATA = {
+      updatedAt: "2026-12-03",
+      projects: [
+        {
+          id: "proj-1",
+          name: "Core Platform v2",
+          owner: "Engineering",
+          status: "On Track",
+          start: "2026-11-10",
+          target: "2026-12-22",
+          blocker: "",
+          milestones: [
+            { title: "Architecture spec approved", due: "2026-11-18", done: true },
+            { title: "API & data layer complete", due: "2026-12-01", done: true },
+            { title: "Integration tests passing", due: "2026-12-12", done: false },
+            { title: "Production rollout", due: "2026-12-22", done: false }
+          ]
+        },
+        {
+          id: "proj-2",
+          name: "Analytics & Telemetry Pipeline",
+          owner: "Data",
+          status: "At Risk",
+          start: "2026-11-15",
+          target: "2026-12-18",
+          blocker: "Waiting on schema sign-off for event payloads",
+          milestones: [
+            { title: "Ingestion prototype", due: "2026-11-24", done: true },
+            { title: "Schema sign-off", due: "2026-12-05", done: false },
+            { title: "Dashboard & alerting", due: "2026-12-18", done: false }
+          ]
+        },
+        {
+          id: "proj-3",
+          name: "Documentation & Onboarding",
+          owner: "Product",
+          status: "Completed",
+          start: "2026-11-01",
+          target: "2026-11-30",
+          blocker: "",
+          milestones: [
+            { title: "Quickstart guide drafted", due: "2026-11-12", done: true },
+            { title: "Examples & walkthroughs", due: "2026-11-22", done: true },
+            { title: "Published & announced", due: "2026-11-30", done: true }
+          ]
+        }
+      ]
+    };
+
+    const STATUS_COLORS = {
+      "On Track": "#157F5B",
+      "At Risk": "#C48A14",
+      "Blocked": "#C84B28",
+      "Completed": "#1E4D8C"
+    };
+
+    let state = null;
+
+    function calcProgress(proj) {
+      if (!proj.milestones || proj.milestones.length === 0) {
+        return proj.status === "Completed" ? 100 : 0;
+      }
+      const done = proj.milestones.filter(m => m.done).length;
+      return Math.round((done / proj.milestones.length) * 100);
+    }
+
+    function saveState() {
+      state.updatedAt = new Date().toISOString().slice(0, 10);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    async function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          render();
+          return;
+        } catch {}
+      }
+      try {
+        const res = await fetch("./projects.json");
+        if (res.ok) {
+          state = await res.json();
+          render();
+          return;
+        }
+      } catch {}
+      state = structuredClone(FALLBACK_DATA);
+      render();
+    }
+
+    function renderKPIs(projects) {
+      const total = projects.length;
+      const onTrack = projects.filter(p => p.status === "On Track" || p.status === "Completed").length;
+      const attention = projects.filter(p => p.status === "At Risk" || p.status === "Blocked").length;
+      const avgPct = total ? Math.round(projects.reduce((s, p) => s + calcProgress(p), 0) / total) : 0;
+      const openMilestones = projects.reduce((s, p) => s + p.milestones.filter(m => !m.done).length, 0);
+
+      document.getElementById("kpi-row").innerHTML = `
+        <div class="card"><div class="kpi-label">Active Projects</div><div class="kpi-value">${total}</div></div>
+        <div class="card"><div class="kpi-label">Overall Progress</div><div class="kpi-value">${avgPct}%</div></div>
+        <div class="card"><div class="kpi-label">On Track / Done</div><div class="kpi-value" style="color:var(--green)">${onTrack}</div></div>
+        <div class="card"><div class="kpi-label">At Risk / Blocked</div><div class="kpi-value" style="color:var(--red)">${attention}</div></div>
+        <div class="card"><div class="kpi-label">Open Milestones</div><div class="kpi-value">${openMilestones}</div></div>
+      `;
+    }
+
+    function renderTimeline(projects) {
+      const isDark = document.body.classList.contains("dark");
+      const today = new Date().toISOString().slice(0, 10);
+
+      const traces = projects.map(p => {
+        const startMs = new Date(p.start).getTime();
+        const endMs = new Date(p.target).getTime();
+        const durMs = Math.max(86400000, endMs - startMs);
+        const pct = calcProgress(p);
+        return {
+          type: "bar",
+          orientation: "h",
+          name: p.status,
+          showlegend: false,
+          y: [p.name],
+          x: [durMs],
+          base: [p.start],
+          marker: {
+            color: STATUS_COLORS[p.status] || "#1E4D8C",
+            opacity: 0.88,
+            line: { width: 0 }
+          },
+          text: [`${pct}%`],
+          textposition: "inside",
+          insidetextanchor: "middle",
+          textfont: { color: "#FFFFFF", size: 12 },
+          hovertemplate: `<b>${p.name}</b><br>Status: ${p.status}<br>Owner: ${p.owner}<br>Start: ${p.start}<br>Target: ${p.target}<br>Progress: ${pct}%<extra></extra>`
+        };
+      });
+
+      const layout = {
+        barmode: "overlay",
+        paper_bgcolor: isDark ? "#161D26" : "#FFFFFF",
+        plot_bgcolor: isDark ? "#161D26" : "#FFFFFF",
+        font: { color: isDark ? "#E6EDF3" : "#161B22", family: "inherit" },
+        margin: { l: 190, r: 24, t: 16, b: 40 },
+        height: Math.max(220, projects.length * 52 + 80),
+        xaxis: {
+          type: "date",
+          gridcolor: isDark ? "#27313F" : "#E8E5DD",
+          title: ""
+        },
+        yaxis: {
+          autorange: "reversed",
+          gridcolor: isDark ? "#27313F" : "#E8E5DD"
+        },
+        shapes: [{
+          type: "line",
+          x0: today, x1: today,
+          y0: 0, y1: 1,
+          xref: "x", yref: "paper",
+          line: { color: "#C84B28", width: 2, dash: "dash" }
+        }],
+        annotations: [{
+          x: today, y: 1.04, xref: "x", yref: "paper",
+          text: `Today (${today})`,
+          showarrow: false,
+          font: { size: 11, color: "#C84B28" }
+        }]
+      };
+
+      Plotly.react("timeline-chart", traces, layout, { responsive: true, displaylogo: false });
+    }
+
+    function badgeClass(status) {
+      if (status === "On Track") return "badge-ontrack";
+      if (status === "At Risk") return "badge-atrisk";
+      if (status === "Blocked") return "badge-blocked";
+      return "badge-completed";
+    }
+
+    function renderProjects(projects) {
+      const grid = document.getElementById("projects-grid");
+      grid.innerHTML = "";
+
+      projects.forEach(p => {
+        const pct = calcProgress(p);
+        const card = document.createElement("div");
+        card.className = "card proj-card";
+        card.innerHTML = `
+          <div class="proj-top">
+            <div>
+              <h3 class="proj-title">${p.name}</h3>
+              <div class="proj-meta">${p.owner} · ${p.start} → ${p.target}</div>
+            </div>
+            <span class="badge ${badgeClass(p.status)}">${p.status}</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${STATUS_COLORS[p.status] || '#1E4D8C'}"></div></div>
+            <strong style="font-size:0.85rem;min-width:36px;text-align:right">${pct}%</strong>
+          </div>
+          ${p.blocker ? `<div class="blocker"><strong>Blocker:</strong> ${p.blocker}</div>` : ""}
+          <ul class="milestones"></ul>
+          <div class="card-actions">
+            <select data-status-id="${p.id}" aria-label="Change status">
+              ${["On Track", "At Risk", "Blocked", "Completed"].map(s => `<option ${s === p.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <button data-delete-id="${p.id}" style="color:var(--red)">Delete</button>
+          </div>
+        `;
+
+        const ul = card.querySelector(".milestones");
+        p.milestones.forEach((m, idx) => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <label>
+              <input type="checkbox" ${m.done ? "checked" : ""} />
+              <span class="${m.done ? "done-text" : ""}">${m.title}</span>
+            </label>
+            <span class="due-date">${m.due || ""}</span>
+          `;
+          li.querySelector("input").addEventListener("change", (e) => {
+            m.done = e.target.checked;
+            if (calcProgress(p) === 100) p.status = "Completed";
+            saveState();
+          });
+          ul.appendChild(li);
+        });
+
+        card.querySelector("[data-status-id]").addEventListener("change", (e) => {
+          p.status = e.target.value;
+          saveState();
+        });
+        card.querySelector("[data-delete-id]").addEventListener("click", () => {
+          state.projects = state.projects.filter(x => x.id !== p.id);
+          saveState();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function render() {
+      const filter = document.getElementById("status-filter").value;
+      const filtered = filter === "ALL" ? state.projects : state.projects.filter(p => p.status === filter);
+      document.getElementById("last-updated").textContent = `Last updated: ${state.updatedAt} · ${state.projects.length} projects`;
+      renderKPIs(filtered);
+      renderTimeline(filtered);
+      renderProjects(filtered);
+    }
+
+    // Event bindings
+    document.getElementById("status-filter").addEventListener("change", render);
+    document.getElementById("btn-theme").addEventListener("click", (e) => {
+      document.body.classList.toggle("dark");
+      e.target.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+      render();
+    });
+
+    const dialog = document.getElementById("add-dialog");
+    document.getElementById("btn-add").addEventListener("click", () => dialog.showModal());
+    document.getElementById("btn-cancel").addEventListener("click", () => dialog.close());
+    document.getElementById("add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rawMs = (fd.get("milestones") || "").toString().trim();
+      const milestones = rawMs ? rawMs.split("\n").map(line => {
+        const [title, due] = line.split("|").map(s => s.trim());
+        return { title, due: due || "", done: false };
+      }).filter(m => m.title) : [];
+
+      state.projects.push({
+        id: "proj-" + Date.now(),
+        name: fd.get("name"),
+        owner: fd.get("owner"),
+        status: fd.get("status"),
+        start: fd.get("start"),
+        target: fd.get("target"),
+        blocker: fd.get("blocker") || "",
+        milestones
+      });
+      e.target.reset();
+      dialog.close();
+      saveState();
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "projects.json";
+      a.click();
+    });
+
+    document.getElementById("btn-import").addEventListener("click", () => {
+      document.getElementById("file-import").click();
+    });
+    document.getElementById("file-import").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.projects)) {
+            state = parsed;
+            saveState();
+          }
+        } catch {
+          alert("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    loadState();
+  </script>
+</body>
+</html>

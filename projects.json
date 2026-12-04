@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-12-03",
+  "projects": [
+    {
+      "id": "proj-1",
+      "name": "Core Platform v2",
+      "owner": "Engineering",
+      "status": "On Track",
+      "start": "2026-11-10",
+      "target": "2026-12-22",
+      "blocker": "",
+      "milestones": [
+        { "title": "Architecture spec approved", "due": "2026-11-18", "done": true },
+        { "title": "API & data layer complete", "due": "2026-12-01", "done": true },
+        { "title": "Integration tests passing", "due": "2026-12-12", "done": false },
+        { "title": "Production rollout", "due": "2026-12-22", "done": false }
+      ]
+    },
+    {
+      "id": "proj-2",
+      "name": "Analytics & Telemetry Pipeline",
+      "owner": "Data",
+      "status": "At Risk",
+      "start": "2026-11-15",
+      "target": "2026-12-18",
+      "blocker": "Waiting on schema sign-off for event payloads",
+      "milestones": [
+        { "title": "Ingestion prototype", "due": "2026-11-24", "done": true },
+        { "title": "Schema sign-off", "due": "2026-12-05", "done": false },
+        { "title": "Dashboard & alerting", "due": "2026-12-18", "done": false }
+      ]
+    },
+    {
+      "id": "proj-3",
+      "name": "Documentation & Onboarding",
+      "owner": "Product",
+      "status": "Completed",
+      "start": "2026-11-01",
+      "target": "2026-11-30",
+      "blocker": "",
+      "milestones": [
+        { "title": "Quickstart guide drafted", "due": "2026-11-12", "done": true },
+        { "title": "Examples & walkthroughs", "due": "2026-11-22", "done": true },
+        { "title": "Published & announced", "due": "2026-11-30", "done": true }
+      ]
+    }
+  ]
+}
